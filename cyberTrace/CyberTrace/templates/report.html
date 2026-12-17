@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}URL Scan Report | CyberTrace{% endblock %}
+
+{% block content %}
+<section class="page-heading container">
+    <p class="eyebrow"><span class="status-dot"></span> URL SCAN REPORT</p>
+    <h1>Analysis <span class="text-accent">details.</span></h1>
+    <p>Local URL pattern analysis for the submitted address. The destination was not visited.</p>
+</section>
+<section class="content-panel container result-panel">
+    <div class="section-title">
+        <div><p class="eyebrow">TARGET</p><h2 class="break-text">{{ scan.submitted_url }}</h2></div>
+        <span class="risk-badge risk-{{ scan.risk_level }}">{{ scan.get_risk_level_display }}</span>
+    </div>
+    <div class="score-card"><strong>{{ scan.risk_score }}<small>/100</small></strong><span>Pattern risk score</span><div class="score-track"><span style="width: {{ scan.risk_score }}%"></span></div></div>
+    <dl class="details-list">
+        <dt>Hostname</dt><dd>{{ scan.host }}</dd>
+        <dt>Protocol</dt><dd>{{ scan.scheme|upper }}</dd>
+        <dt>Scanned</dt><dd>{{ scan.created_at|date:"M d, Y H:i" }}</dd>
+    </dl>
+    <div class="indicator-list">
+        <h3>Indicators</h3>
+        <ul>{% for indicator in scan.indicators %}<li>{{ indicator }}</li>{% endfor %}</ul>
+    </div>
+    <div class="report-actions">
+        <form method="post" action="{% url 'download_report' scan.pk %}">
+            {% csrf_token %}
+            <button class="button" type="submit">Download PDF report <span aria-hidden="true">↓</span></button>
+        </form>
+        <a class="button button-quiet" href="{% url 'scanner' %}">Scan another URL</a>
+    </div>
+    <p class="privacy-note">Risk indicators are heuristics, not a verdict. A low score does not guarantee a URL is safe; always verify the sender and destination independently.</p>
+</section>
+{% endblock %}

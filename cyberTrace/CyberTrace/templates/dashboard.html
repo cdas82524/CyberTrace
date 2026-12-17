@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CyberTrace{% endblock %}
+
+{% block content %}
+<section class="page-heading container">
+    <p class="eyebrow"><span class="status-dot"></span> YOUR WORKSPACE</p>
+    <h1>Welcome back, <span class="text-accent">{{ user.username }}</span>.</h1>
+    <p>Your security overview and recent activity.</p>
+</section>
+<section class="stats-grid container" aria-label="URL scan statistics">
+    <article class="stat-card"><span>Total URL scans</span><strong>{{ stats.total }}</strong><small>All time</small></article>
+    <article class="stat-card"><span>Safe</span><strong class="risk-safe">{{ stats.safe }}</strong><small>Low pattern risk</small></article>
+    <article class="stat-card"><span>Suspicious</span><strong class="risk-suspicious">{{ stats.suspicious }}</strong><small>Review indicators</small></article>
+    <article class="stat-card"><span>High risk</span><strong class="risk-high">{{ stats.high }}</strong><small>Multiple indicators</small></article>
+</section>
+<section class="dashboard-content container">
+    <article class="content-panel chart-panel">
+        <div class="section-title"><div><p class="eyebrow">LAST 7 DAYS</p><h2>URL scan activity</h2></div><a class="text-link" href="{% url 'history' %}">View history →</a></div>
+        <canvas id="scanChart" height="120" aria-label="URL scans by risk level over the last seven days"></canvas>
+        {{ chart_labels|json_script:"chart-labels" }}
+        {{ chart_safe|json_script:"chart-safe" }}
+        {{ chart_suspicious|json_script:"chart-suspicious" }}
+        {{ chart_high|json_script:"chart-high" }}
+    </article>
+    <article class="content-panel quick-tools">
+        <div class="section-title"><div><p class="eyebrow">TOOLS</p><h2>Quick access</h2></div></div>
+        <a href="{% url 'scanner' %}"><span class="tool-icon">01</span><span><strong>URL Scanner</strong><small>Review a URL for suspicious patterns</small></span><b>→</b></a>
+        <a href="{% url 'domain' %}"><span class="tool-icon">02</span><span><strong>Domain Analyzer</strong><small>Check public DNS address records</small></span><b>→</b></a>
+        <a href="{% url 'ssl' %}"><span class="tool-icon">03</span><span><strong>SSL Checker</strong><small>Verify a site's TLS certificate</small></span><b>→</b></a>
+        <a href="{% url 'iplookup' %}"><span class="tool-icon">04</span><span><strong>IP Lookup</strong><small>Inspect address type and scope</small></span><b>→</b></a>
+    </article>
+</section>
+<section class="content-panel container activity-panel">
+    <div class="section-title"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Latest checks</h2></div><a class="text-link" href="{% url 'history' %}">All history →</a></div>
+    {% if recent_activity %}
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Tool</th><th>Target</th><th>Date</th><th>Details</th></tr></thead><tbody>
+            {% for item in recent_activity %}
+                <tr><td>{{ item.get_event_type_display }}</td><td class="break-text">{{ item.summary }}</td><td>{{ item.created_at|date:"M d, Y H:i" }}</td><td>{% if item.url_scan_id %}<a class="text-link" href="{% url 'scan_detail' item.url_scan_id %}">View result →</a>{% else %}<span class="muted">Saved to history</span>{% endif %}</td></tr>
+            {% endfor %}
+        </tbody></table></div>
+    {% else %}
+        <p class="empty-state">No checks yet. <a class="text-link" href="{% url 'scanner' %}">Run your first URL scan →</a></p>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    const chartNode = document.getElementById("scanChart");
+    if (chartNode && window.Chart) {
+        new Chart(chartNode, {
+            type: "line",
+            data: {
+                labels: JSON.parse(document.getElementById("chart-labels").textContent),
+                datasets: [
+                    { label: "Safe", data: JSON.parse(document.getElementById("chart-safe").textContent), borderColor: "#69d8ba", backgroundColor: "rgba(105, 216, 186, .1)", tension: .35 },
+                    { label: "Suspicious", data: JSON.parse(document.getElementById("chart-suspicious").textContent), borderColor: "#f5bd68", backgroundColor: "rgba(245, 189, 104, .1)", tension: .35 },
+                    { label: "High risk", data: JSON.parse(document.getElementById("chart-high").textContent), borderColor: "#ff7486", backgroundColor: "rgba(255, 116, 134, .1)", tension: .35 }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { labels: { color: "#b6c0d2" } } },
+                scales: {
+                    x: { ticks: { color: "#8f9bb0" }, grid: { color: "rgba(180, 160, 220, .08)" } },
+                    y: { beginAtZero: true, ticks: { precision: 0, color: "#8f9bb0" }, grid: { color: "rgba(180, 160, 220, .08)" } }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

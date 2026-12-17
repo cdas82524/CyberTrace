@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Domain Analyzer | CyberTrace{% endblock %}
+
+{% block content %}
+<section class="page-heading container">
+    <p class="eyebrow"><span class="status-dot"></span> DOMAIN ANALYZER</p>
+    <h1>Public domain <span class="text-accent">details.</span></h1>
+    <p>Resolve public IPv4 and IPv6 addresses for a single domain. No ports are scanned.</p>
+</section>
+<section class="tool-layout container">
+    <article class="content-panel form-panel">
+        <p class="eyebrow">DNS LOOKUP</p>
+        <h2>Analyze a domain</h2>
+        <form method="post" class="tool-form">
+            {% csrf_token %}
+            <div class="form-field">
+                <label for="{{ form.domain.id_for_label }}">Domain name</label>
+                {{ form.domain }}
+                {{ form.domain.errors }}
+            </div>
+            <button class="button" type="submit">Look up domain <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="privacy-note">Only public DNS address results are shown. DNS records such as MX and TXT, registration age, and private addresses are not queried or exposed.</p>
+    </article>
+    <aside class="content-panel info-panel">
+        <p class="eyebrow">LOOKUP SCOPE</p>
+        <h2>DNS address records</h2>
+        <p class="muted">The lookup uses your server's configured DNS resolver to obtain public IPv4/IPv6 addresses (A/AAAA). Domain registration age requires a registration-data provider, which is not configured.</p>
+    </aside>
+</section>
+{% if result %}
+<section class="content-panel container result-panel">
+    <div class="section-title"><div><p class="eyebrow">LOOKUP COMPLETE</p><h2>{{ result.domain }}</h2></div><span class="risk-badge risk-safe">Resolved</span></div>
+    <dl class="details-list">
+        <dt>Public IP addresses</dt>
+        <dd>{% for address in result.ip_addresses %}<code>{{ address }}</code>{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd>
+        <dt>Domain age</dt><dd class="muted">Not available — no registration-data provider is configured.</dd>
+        <dt>Checked</dt><dd>{{ result.checked_at|date:"M d, Y H:i" }}</dd>
+    </dl>
+</section>
+{% endif %}
+{% endblock %}

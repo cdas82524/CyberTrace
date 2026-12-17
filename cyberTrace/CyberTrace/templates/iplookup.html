@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}IP Lookup | CyberTrace{% endblock %}
+
+{% block content %}
+<section class="page-heading container">
+    <p class="eyebrow"><span class="status-dot"></span> IP ADDRESS LOOKUP</p>
+    <h1>Understand an <span class="text-accent">IP address.</span></h1>
+    <p>Check whether an IPv4 or IPv6 address is publicly routable.</p>
+</section>
+<section class="tool-layout container">
+    <article class="content-panel form-panel">
+        <p class="eyebrow">ADDRESS DETAILS</p>
+        <h2>Enter an IP address</h2>
+        <form method="post" class="tool-form">
+            {% csrf_token %}
+            <div class="form-field">
+                <label for="{{ form.address.id_for_label }}">IPv4 or IPv6 address</label>
+                {{ form.address }}
+                {{ form.address.errors }}
+            </div>
+            <button class="button" type="submit">Look up address <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="privacy-note">This lookup is local and does not send the address to a geolocation provider.</p>
+    </article>
+    <aside class="content-panel info-panel">
+        <p class="eyebrow">PRIVACY FIRST</p>
+        <h2>Location data</h2>
+        <p class="muted">Country, city and ISP information is not available because no third-party geolocation provider is configured. The address itself is not queried on the network.</p>
+    </aside>
+</section>
+{% if result %}
+<section class="content-panel container result-panel">
+    <div class="section-title"><div><p class="eyebrow">LOOKUP COMPLETE</p><h2><code>{{ result.address }}</code></h2></div>
+        {% if result.is_public %}<span class="risk-badge risk-safe">Public</span>{% else %}<span class="risk-badge risk-suspicious">Non-public</span>{% endif %}
+    </div>
+    <dl class="details-list">
+        <dt>Address scope</dt><dd>{% if result.is_public %}Publicly routable{% else %}Reserved, private, or otherwise non-global{% endif %}</dd>
+        <dt>Country / city</dt><dd class="muted">Not available — no geolocation provider is configured.</dd>
+        <dt>ISP</dt><dd class="muted">Not available — no provider is configured.</dd>
+        <dt>Checked</dt><dd>{{ result.checked_at|date:"M d, Y H:i" }}</dd>
+    </dl>
+</section>
+{% endif %}
+{% endblock %}

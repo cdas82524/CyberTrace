@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Create account | CyberTrace{% endblock %}
+
+{% block content %}
+<section class="auth-layout container">
+    <div class="auth-aside">
+        <p class="eyebrow"><span class="status-dot"></span> GET STARTED</p>
+        <h1>A clearer view of your digital footprint.</h1>
+        <p>Create your account to open a personal CyberTrace workspace.</p>
+    </div>
+    <div class="auth-card">
+        <p class="eyebrow">CYBERTRACE ACCOUNT</p>
+        <h2>Create account</h2>
+        <p class="form-intro">Set up your login details below.</p>
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-field">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% if form.username.help_text %}<div class="help-text">{{ form.username.help_text|safe }}</div>{% endif %}
+                {{ form.username.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.password1.id_for_label }}">Password</label>
+                {{ form.password1 }}
+                {% if form.password1.help_text %}<div class="help-text">{{ form.password1.help_text|safe }}</div>{% endif %}
+                {{ form.password1.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                {{ form.password2 }}
+                {% if form.password2.help_text %}<div class="help-text">{{ form.password2.help_text|safe }}</div>{% endif %}
+                {{ form.password2.errors }}
+            </div>
+            <button class="button button-full" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+    </div>
+</section>
+{% endblock %}

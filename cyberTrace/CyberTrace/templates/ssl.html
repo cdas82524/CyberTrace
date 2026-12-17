@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}SSL Checker | CyberTrace{% endblock %}
+
+{% block content %}
+<section class="page-heading container">
+    <p class="eyebrow"><span class="status-dot"></span> TLS CERTIFICATE CHECK</p>
+    <h1>Check a site's <span class="text-accent">certificate.</span></h1>
+    <p>Verify the certificate presented by a domain on its standard HTTPS port.</p>
+</section>
+<section class="tool-layout container">
+    <article class="content-panel form-panel">
+        <p class="eyebrow">SINGLE TLS CONNECTION</p>
+        <h2>Enter a domain</h2>
+        <form method="post" class="tool-form">
+            {% csrf_token %}
+            <div class="form-field">
+                <label for="{{ form.domain.id_for_label }}">Domain name</label>
+                {{ form.domain }}
+                {{ form.domain.errors }}
+            </div>
+            <button class="button" type="submit">Check certificate <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="privacy-note">Checks only the domain's public addresses on TCP port 443, with a five-second connection timeout. No page is fetched.</p>
+    </article>
+    <aside class="content-panel info-panel">
+        <p class="eyebrow">CERTIFICATE DETAILS</p>
+        <h2>What is verified</h2>
+        <ul class="check-list"><li>Trusted certificate chain</li><li>Domain name match</li><li>Certificate expiry date</li><li>Certificate issuer</li></ul>
+    </aside>
+</section>
+{% if result %}
+<section class="content-panel container result-panel">
+    <div class="section-title"><div><p class="eyebrow">CERTIFICATE RESULT</p><h2>{{ result.domain }}</h2></div>
+        {% if result.is_valid %}<span class="risk-badge risk-safe">Valid</span>{% else %}<span class="risk-badge risk-high">Not verified</span>{% endif %}
+    </div>
+    <dl class="details-list">
+        <dt>HTTPS status</dt><dd>{% if result.is_valid %}Certificate verified{% else %}Certificate could not be verified{% endif %}</dd>
+        <dt>Issuer</dt><dd>{{ result.issuer|default:"Not available" }}</dd>
+        <dt>Expires</dt><dd>{{ result.expires_at|date:"M d, Y H:i T"|default:"Not available" }}</dd>
+        {% if result.error_message %}<dt>Details</dt><dd>{{ result.error_message }}</dd>{% endif %}
+        <dt>Checked</dt><dd>{{ result.checked_at|date:"M d, Y H:i" }}</dd>
+    </dl>
+</section>
+{% endif %}
+{% endblock %}

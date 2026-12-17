@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Log in | CyberTrace{% endblock %}
+
+{% block content %}
+<section class="auth-layout container">
+    <div class="auth-aside">
+        <p class="eyebrow"><span class="status-dot"></span> WELCOME BACK</p>
+        <h1>Your security workspace is waiting.</h1>
+        <p>Log in to continue to your CyberTrace dashboard.</p>
+    </div>
+    <div class="auth-card">
+        <p class="eyebrow">ACCOUNT ACCESS</p>
+        <h2>Log in</h2>
+        <p class="form-intro">Enter your username and password to continue.</p>
+        {% if form.non_field_errors %}
+            <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <div class="form-field">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                {{ form.password }}
+                {{ form.password.errors }}
+            </div>
+            <button class="button button-full" type="submit">Log in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">New to CyberTrace? <a href="{% url 'signup' %}">Create an account</a></p>
+    </div>
+</section>
+{% endblock %}

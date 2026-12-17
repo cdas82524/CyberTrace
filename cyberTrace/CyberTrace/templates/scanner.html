@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}URL Scanner | CyberTrace{% endblock %}
+
+{% block content %}
+<section class="page-heading container">
+    <p class="eyebrow"><span class="status-dot"></span> URL PATTERN ANALYSIS</p>
+    <h1>Review a <span class="text-accent">URL.</span></h1>
+    <p>Check for common suspicious URL patterns. The URL is analyzed locally and is never opened or fetched.</p>
+</section>
+<section class="tool-layout container">
+    <article class="content-panel form-panel">
+        <p class="eyebrow">NEW CHECK</p>
+        <h2>Enter a website URL</h2>
+        <form method="post" class="tool-form">
+            {% csrf_token %}
+            <div class="form-field">
+                <label for="{{ form.url.id_for_label }}">Website URL</label>
+                {{ form.url }}
+                {{ form.url.errors }}
+            </div>
+            <button class="button" type="submit">Analyze URL <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="privacy-note">This scanner checks URL structure only. It does not visit the destination, inspect page content, or guarantee safety.</p>
+    </article>
+    <aside class="content-panel info-panel">
+        <p class="eyebrow">WHAT WE CHECK</p>
+        <h2>Explainable indicators</h2>
+        <ul class="check-list">
+            <li>HTTP instead of encrypted HTTPS</li>
+            <li>Raw IP addresses and internationalized hostnames</li>
+            <li>Unusually long URLs or many subdomains</li>
+            <li>Embedded user information and non-standard ports</li>
+            <li>Sensitive-action words and known URL shorteners</li>
+        </ul>
+    </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Scan History | CyberTrace{% endblock %}
+
+{% block content %}
+<section class="page-heading container">
+    <p class="eyebrow"><span class="status-dot"></span> YOUR ACTIVITY</p>
+    <h1>Scan <span class="text-accent">history.</span></h1>
+    <p>Review your previous checks and open URL scan reports.</p>
+</section>
+<section class="content-panel container activity-panel history-panel">
+    <div class="section-title"><div><p class="eyebrow">ALL TOOLS</p><h2>Recent activity</h2></div></div>
+    {% if activity_page.object_list %}
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Tool</th><th>Target</th><th>Risk</th><th>Date</th><th>Report</th></tr></thead><tbody>
+            {% for item in activity_page %}
+                <tr>
+                    <td>{{ item.get_event_type_display }}</td>
+                    <td class="break-text">{{ item.summary }}</td>
+                    <td>{% if item.url_scan %}<span class="risk-badge risk-{{ item.url_scan.risk_level }}">{{ item.url_scan.get_risk_level_display }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+                    <td>{{ item.created_at|date:"M d, Y H:i" }}</td>
+                    <td>{% if item.url_scan %}<a class="text-link" href="{% url 'scan_detail' item.url_scan_id %}">Open →</a>{% else %}<span class="muted">—</span>{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody></table></div>
+        {% if activity_page.has_other_pages %}
+            <nav class="pagination-links" aria-label="Scan history pages">
+                {% if activity_page.has_previous %}<a class="button button-quiet button-small" href="?page={{ activity_page.previous_page_number }}">← Newer</a>{% endif %}
+                <span>Page {{ activity_page.number }} of {{ activity_page.paginator.num_pages }}</span>
+                {% if activity_page.has_next %}<a class="button button-quiet button-small" href="?page={{ activity_page.next_page_number }}">Older →</a>{% endif %}
+            </nav>
+        {% endif %}
+    {% else %}
+        <p class="empty-state">No activity yet. <a class="text-link" href="{% url 'scanner' %}">Run your first URL scan →</a></p>
+    {% endif %}
+</section>
+{% endblock %}

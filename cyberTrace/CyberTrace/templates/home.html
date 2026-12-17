@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}CyberTrace | Security insights{% endblock %}
+
+{% block content %}
+<section class="hero container">
+    <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> SECURITY CLARITY STARTS HERE</p>
+        <h1>Understand your digital footprint <span class="text-accent">with confidence.</span></h1>
+        <p class="hero-description">
+            Review URL patterns, domain DNS, TLS certificates and IP address details
+            from one calm, focused security workspace.
+        </p>
+        <div class="hero-actions">
+            {% if user.is_authenticated %}
+                <a class="button" href="{% url 'scanner' %}">Start scanning <span aria-hidden="true">→</span></a>
+            {% else %}
+                <a class="button" href="{% url 'login' %}?next={% url 'scanner' %}">Start scanning <span aria-hidden="true">→</span></a>
+                <a class="button button-quiet" href="{% url 'signup' %}">Create account</a>
+            {% endif %}
+        </div>
+        <p class="hero-note">Defensive checks only. URL analysis does not visit the submitted website.</p>
+    </div>
+    <div class="hero-panel" aria-label="CyberTrace security tools">
+        <div class="panel-topline"><span>CYBERTRACE TOOLKIT</span><span class="live-pill">READY</span></div>
+        <div class="score-wrap">
+            <div class="score-ring"><span>CT</span></div>
+            <div><p class="score-label">Security at a glance</p><p class="score-value">One focused workspace</p></div>
+        </div>
+        <a class="preview-row" href="{% url 'scanner' %}"><span class="preview-icon">01</span><span>URL pattern analysis</span><span class="preview-status">Local</span></a>
+        <a class="preview-row" href="{% url 'domain' %}"><span class="preview-icon">02</span><span>Domain &amp; DNS details</span><span class="preview-status">DNS</span></a>
+        <a class="preview-row" href="{% url 'ssl' %}"><span class="preview-icon">03</span><span>Certificate validity</span><span class="preview-status">TLS</span></a>
+        <a class="preview-row" href="{% url 'iplookup' %}"><span class="preview-icon">04</span><span>IP address details</span><span class="preview-status">IP</span></a>
+        <div class="panel-caption"><span class="status-dot"></span> Sign in to use the tools and save your history</div>
+    </div>
+</section>
+<section class="feature-strip container" aria-label="CyberTrace features">
+    <article><span class="feature-number">01 / URL SCANNER</span><h2>Spot suspicious patterns</h2><p>Review URL structure and explainable risk indicators without opening the submitted URL.</p></article>
+    <article><span class="feature-number">02 / DOMAIN &amp; SSL</span><h2>Inspect public details</h2><p>Review public DNS results and check a domain's TLS certificate with a single connection.</p></article>
+    <article><span class="feature-number">03 / HISTORY &amp; REPORTS</span><h2>Keep your findings</h2><p>See your scan activity, risk trends and downloadable reports from your dashboard.</p></article>
+</section>
+{% endblock %}
